@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Decision - Interactive Ethics Game</title>
+  <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAQAABILAAASCwAAAAAAAAAAAAD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A4ODgQODg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4EDg4OAA////AP///wD///8A////AP///wDg4OBA4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4EDg4OAA////AP///wD///8A4ODgQODg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODgQP///wD///8A////AODg4EDg4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4ED///8A////AP///wDg4OBA4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OBA////AP///wD///8A4ODgQODg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODgQP///wD///8A////AODg4EDg4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4ED///8A////AP///wDg4OBA4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OBA////AP///wD///8A4ODgQODg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODgQP///wD///8A////AODg4EDg4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4ED///8A////AP///wDg4OBA4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OBA////AP///wD///8A////AODg4EDg4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODgQP///wD///8A////AP///wD///8A4ODgQODg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4EDg4OAA////AP///wD///8A////AP///wDg4OAA4ODgQODg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4P/g4OD/4ODgQODg4AD///8A////AP///wD///8A////AP///wD///8A4ODgQODg4P/g4OD/4ODg/+Dg4P/g4OD/4ODg/+Dg4EDg4OAA////AP///wD///8A////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==">
+  <link rel="stylesheet" href="style.css" onerror="document.body.style.background='white';document.body.innerHTML='<h1 style=\'margin:50px;text-align:center;color:#333;\'>Loading...</h1>'" />
+  <style>
+    /* Critical CSS inline to prevent white screen */
+    body { 
+      font-family: 'Segoe UI', Arial, sans-serif; 
+      margin: 0; 
+      padding: 0; 
+      background: #f8fafc !important;
+      color: #2d3748 !important;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: opacity 0.3s ease;
+    }
+    
+    /* Loading screen to prevent white flash */
+    #loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      transition: opacity 0.5s ease;
+    }
+    
+    #loading-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .screen { 
+      display: none !important; 
+      text-align: center; 
+      padding: 20px;
+      background: white !important;
+      min-height: 100vh !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .screen:not(.hidden) { 
+      display: flex !important; 
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    button { 
+      padding: 15px 30px; 
+      margin: 10px; 
+      background: linear-gradient(45deg, #667eea, #764ba2) !important; 
+      color: white !important; 
+      border: none; 
+      border-radius: 10px; 
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    h1, h2, h3 { 
+      color: #4a5568 !important; 
+      margin: 20px 0;
+    }
+    p, div, span {
+      color: #333 !important;
+    }
+    input {
+      padding: 10px;
+      margin: 10px;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body style="background: white !important; color: #333 !important;">
+  <!-- Loading overlay to prevent white screen -->
+  <div id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <h2 style="color: #4a5568; margin: 10px 0;">Loading The Decision Game...</h2>
+    <p style="color: #666;">Preparing your moral journey...</p>
+  </div>
+
+  <!-- First time welcome screen -->
+  <div id="welcome-screen" class="screen">
+    <h1>Welcome to The Decision</h1>
+    <div class="welcome-content">
+      <h3>How to Play:</h3>
+      <ul>
+        <li>Each chapter contains 30 stages with moral dilemmas</li>
+        <li>Choose from 4 options - each affects your moral score</li>
+        <li>Complete stages to unlock new chapters and achievements</li>
+        <li>Use your imagination - no graphics, pure storytelling</li>
+      </ul>
+      <button onclick="showUsernameInput()">Continue</button>
+    </div>
+  </div>
+
+  <!-- Username input screen -->
+  <div id="username-screen" class="screen hidden">
+    <h1>Enter Your Name</h1>
+    <input type="text" id="username-input" placeholder="Enter your name" />
+    <button onclick="startGameFromWelcome()">Start Game</button>
+  </div>
+
+  <!-- Welcome message after username -->
+  <div id="user-welcome-screen" class="screen hidden">
+    <h1>Welcome, <span id="welcome-player-name"></span>!</h1>
+    <div class="welcome-message">
+      <p>You're about to begin an incredible journey through 10 chapters of moral dilemmas.</p>
+      <p>Each chapter contains 30 unique situations where you'll face challenging moral dilemmas.</p>
+      <p>Your choices will shape your moral profile and unlock new content.</p>
+      <p><strong>Remember:</strong> There are no right or wrong answers - only the consequences of your decisions.</p>
+      <p><strong>Don't Forget, Make The Right Decision</strong></p>
+    </div>
+    <button onclick="goToMenu()">Enter The Decision</button>
+    <div style="position: absolute; bottom: 20px; font-size: 0.8rem; color: #666;">
+      © 2025 The Decision Game
+    </div>
+  </div>
+
+  <!-- Welcome back screen for returning players -->
+  <div id="welcome-back-screen" class="screen hidden">
+    <h1>Welcome Back, <span id="welcome-back-player-name"></span>!</h1>
+    <div class="welcome-message">
+      <p>Great to see you again! Your progress has been saved.</p>
+      <p>Continue your journey through moral dilemmas and tough decisions.</p>
+      <p><strong>Don't Forget, Make The Right Decision</strong></p>
+    </div>
+    <button onclick="goToMenu()">Continue Playing</button>
+  </div>
+
+  <!-- Main menu -->
+  <div id="main-menu" class="screen hidden">
+    <h2>Hello, <span id="player-name"></span>!</h2>
+    <div class="player-stats">
+      <p>Total Points: <span id="total-points">0</span></p>
+      <p>Chapters Unlocked: <span id="unlocked-chapters">1</span> / 10</p>
+      <p>Stages Completed: <span id="completed-stages">0</span> / 300</p>
+    </div>
+    <button onclick="goToChapters()">Start Game</button>
+    <button onclick="showLeaderboard()">Leaderboard</button>
+    <button onclick="showStats()">Stats</button>
+    <button onclick="showSettings()">Settings</button>
+    <button onclick="showCredits()">Credits</button>
+  </div>
+
+  <!-- Chapter selection screen -->
+  <div id="chapters-screen" class="screen hidden">
+    <h2>Select a Chapter</h2>
+    <div id="chapters-grid"></div>
+    <button onclick="goToMenu()">Back to Menu</button>
+  </div>
+
+  <!-- Level selection screen -->
+  <div id="levels-screen" class="screen hidden">
+    <h2 id="chapter-title">Chapter 1 - Levels</h2>
+    <div id="levels-grid" class="levels-grid"></div>
+    <button onclick="goToChapters()">Back to Chapters</button>
+  </div>
+
+  <!-- Stage gameplay screen -->
+  <div id="stage-screen" class="screen hidden">
+    <div class="stage-header">
+      <h3 id="stage-character-name"></h3>
+      <p class="stage-info">Stage <span id="current-stage">1</span> of <span id="total-stages">3</span></p>
+    </div>
+    <p id="stage-message"></p>
+    <div id="choices-container"></div>
+    <div id="morality-bar">
+      <span class="bar-label">Bad</span>
+      <div class="bar-track">
+        <div id="bar-fill"></div>
+      </div>
+      <span class="bar-label">Good</span>
+    </div>
+    <div id="power-cards" class="cards-container"></div>
+    <button onclick="goToChapters()" class="back-btn">Back to Chapters</button>
+  </div>
+
+  <!-- Post-stage screen -->
+  <div id="after-stage-screen" class="screen hidden">
+    <h3>Stage Completed</h3>
+    <p>You earned <span id="earned-points"></span> points!</p>
+    <p id="morality-feedback"></p>
+    <button onclick="goToMenu()">Main Menu</button>
+    <button onclick="replayCurrentStage()">Retry</button>
+    <button onclick="continueToNextStage()">Next Level</button>
+  </div>
+
+  <!-- Chapter completion screen -->
+  <div id="chapter-complete-screen" class="screen hidden">
+    <h3>Chapter Complete!</h3>
+    <p>Total points earned: <span id="chapter-points"></span></p>
+    <p id="unlock-message"></p>
+    <button onclick="goToChapters()">Continue</button>
+  </div>
+
+  <!-- Settings screen -->
+  <div id="settings-screen" class="screen hidden">
+    <h2>Settings</h2>
+    <div class="setting-item">
+      <label for="sound-toggle">Sound Effects:</label>
+      <input type="checkbox" id="sound-toggle" checked>
+    </div>
+    <div class="setting-item">
+      <label for="music-toggle">Background Music:</label>
+      <input type="checkbox" id="music-toggle" checked>
+    </div>
+    <div class="setting-item">
+      <label for="sound-volume">Sound Volume:</label>
+      <input type="range" id="sound-volume" min="0" max="1" step="0.1" value="0.7">
+    </div>
+    <div class="setting-item">
+      <label for="music-volume">Music Volume:</label>
+      <input type="range" id="music-volume" min="0" max="1" step="0.1" value="0.3">
+    </div>
+    <div class="setting-item">
+      <label for="difficulty-select">Difficulty:</label>
+      <select id="difficulty-select">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+    <button onclick="resetProgress()">Reset All Progress</button>
+    <button onclick="goToMenu()">Back to Menu</button>
+  </div>
+
+  <!-- Stats screen -->
+  <div id="stats-screen" class="screen hidden">
+    <h2>Statistics</h2>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">Total Points:</span>
+        <span id="stat-total-points">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Chapters Completed:</span>
+        <span id="stat-chapters-completed">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Good Choices:</span>
+        <span id="stat-good-choices">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Bad Choices:</span>
+        <span id="stat-bad-choices">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Neutral Choices:</span>
+        <span id="stat-neutral-choices">0</span>
+      </div>
+    </div>
+    <button onclick="goToMenu()">Back to Menu</button>
+  </div>
+
+  <!-- Leaderboard screen -->
+  <div id="leaderboard-screen" class="screen hidden">
+    <h2>Global Leaderboard</h2>
+    <div id="leaderboard-list">
+      <div class="loading-message">Loading leaderboard...</div>
+    </div>
+    <div class="leaderboard-user-rank">
+      <h4>Your Rank:</h4>
+      <p id="user-rank-display">Not ranked yet</p>
+    </div>
+    <button onclick="goToMenu()">Back to Menu</button>
+  </div>
+
+  <!-- Credits screen -->
+  <div id="credits-screen" class="screen hidden">
+    <h2>Credits</h2>
+    <div class="credits-content">
+      <h3>Game Developer</h3>
+      <p class="developer-name">MALEK HESHAM</p>
+      <p class="contact-info">To Contact: malek.hesham.alam@gmail.com</p>
+      <p class="release-year">© 2025</p>
+    </div>
+    <button onclick="goToMenu()">Back to Menu</button>
+  </div>
+
+  <!-- Admin Panel Screen (Hidden) -->
+  <div id="admin-panel-screen" class="screen hidden">
+    <h2>Admin Panel - Game Analytics Dashboard</h2>
+    <div class="welcome-message">
+      <p><strong>Welcome, Administrator!</strong></p>
+      <p>This panel provides complete control over the game data and player analytics.</p>
+      <p><strong>Current Session:</strong> Authorized at <span id="admin-session-time"></span></p>
+    </div>
+    <div class="admin-controls">
+      <button onclick="loadAllPlayersData()" style="background: linear-gradient(45deg, #27ae60, #2ecc71);">Refresh Analytics</button>
+      <button onclick="exportAllData()" style="background: linear-gradient(45deg, #3498db, #2980b9);">Export Data</button>
+      <button onclick="completeGameReset()" style="background: linear-gradient(45deg, #e74c3c, #c0392b);">Reset for Publishing</button>
+      <button onclick="goToMenu()" style="background: linear-gradient(45deg, #95a5a6, #7f8c8d);">Back to Game</button>
+    </div>
+    <div id="all-players-data">
+      <div class="admin-info-box">
+        <h3>Instructions</h3>
+        <p><strong>Refresh Analytics:</strong> Load latest player statistics and progress data</p>
+        <p><strong>Export Data:</strong> Download complete game data as JSON file</p>
+        <p><strong>Reset for Publishing:</strong> Clear all data to prepare for game release</p>
+        <p>Click "Refresh Analytics" to load comprehensive player data...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
